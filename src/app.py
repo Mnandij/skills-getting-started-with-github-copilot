@@ -41,6 +41,46 @@ activities = {
     }
 }
 
+# Additional activities (sports, artistic, intellectual)
+activities.update({
+    "Soccer Team": {
+        "description": "Outdoor soccer training and matches",
+        "schedule": "Mondays and Thursdays, 4:00 PM - 6:00 PM",
+        "max_participants": 22,
+        "participants": ["liam@mergington.edu", "noah@mergington.edu"]
+    },
+    "Basketball Club": {
+        "description": "Pickup games and skill development",
+        "schedule": "Wednesdays, 5:00 PM - 7:00 PM",
+        "max_participants": 15,
+        "participants": ["ava@mergington.edu", "mason@mergington.edu"]
+    },
+    "Art Club": {
+        "description": "Painting, drawing, and mixed media exploration",
+        "schedule": "Tuesdays, 4:00 PM - 5:30 PM",
+        "max_participants": 18,
+        "participants": ["isabella@mergington.edu", "mia@mergington.edu"]
+    },
+    "Drama Club": {
+        "description": "Theatre workshops and school productions",
+        "schedule": "Fridays, 4:30 PM - 6:30 PM",
+        "max_participants": 25,
+        "participants": ["ethan@mergington.edu", "harper@mergington.edu"]
+    },
+    "Debate Team": {
+        "description": "Competitive debating and public speaking",
+        "schedule": "Wednesdays, 3:30 PM - 5:00 PM",
+        "max_participants": 12,
+        "participants": ["charlotte@mergington.edu", "li@mergington.edu"]
+    },
+    "Science Club": {
+        "description": "Hands-on experiments and science fairs",
+        "schedule": "Thursdays, 3:30 PM - 5:00 PM",
+        "max_participants": 20,
+        "participants": ["oliver@mergington.edu", "amelia@mergington.edu"]
+    }
+})
+
 
 @app.get("/")
 def root():
@@ -62,6 +102,18 @@ def signup_for_activity(activity_name: str, email: str):
     # Get the specific activity
     activity = activities[activity_name]
 
+    # Normalize and validate email
+    normalized = email.strip().lower()
+
+    # Prevent duplicate registrations
+    existing = [p.strip().lower() for p in activity.get("participants", [])]
+    if normalized in existing:
+        raise HTTPException(status_code=409, detail="Student already registered for this activity")
+
+    # Check capacity
+    if "max_participants" in activity and len(activity.get("participants", [])) >= activity["max_participants"]:
+        raise HTTPException(status_code=400, detail="Activity is full")
+
     # Add student
-    activity["participants"].append(email)
-    return {"message": f"Signed up {email} for {activity_name}"}
+    activity.setdefault("participants", []).append(normalized)
+    return {"message": f"Signed up {normalized} for {activity_name}"}
